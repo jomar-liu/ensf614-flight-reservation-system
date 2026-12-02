@@ -17,20 +17,14 @@ public class PaymentDialog extends JDialog {
     private final Flight flight;
     private final Seat seat;
 
-    private double totalAmount;
-    private double discountPercentage = 0.0;
+    private final double totalAmount;
     private boolean paymentConfirmed = false;
     private PaymentMethod selectedMethod = PaymentMethod.CREDIT_CARD;
     private String maskedCardNumber = "N/A";
 
-    private JLabel totalLabel;
-    private JTextField promoField;
     private JTextField cardNumField;
     private JTextField expiryField;
     private JTextField cvvField;
-    private JRadioButton creditRadio;
-    private JRadioButton debitRadio;
-    private JRadioButton paypalRadio;
 
     public PaymentDialog(Frame parent, Flight flight, Seat seat) {
         super(parent, "Payment Processing (Simulation)", true);
@@ -39,10 +33,11 @@ public class PaymentDialog extends JDialog {
         this.seat = seat;
         this.totalAmount = seat.getPrice();
 
-        setSize(480, 420);
-        setLocationRelativeTo(parent);
         setResizable(false);
         initComponents();
+        pack();
+        setMinimumSize(new Dimension(460, getHeight()));
+        setLocationRelativeTo(parent);
     }
 
     private void initComponents() {
@@ -66,55 +61,26 @@ public class PaymentDialog extends JDialog {
         contentPanel.add(summaryBox);
         contentPanel.add(Box.createVerticalStrut(10));
 
-        // Promotion Code Panel
-        JPanel promoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-        promoPanel.setBorder(BorderFactory.createTitledBorder("Promotional Discount"));
-        promoField = new JTextField(10);
-        JButton applyPromoBtn = new JButton("Apply Code");
-        applyPromoBtn.addActionListener(e -> applyPromotion());
-        promoPanel.add(new JLabel("Promo Code:"));
-        promoPanel.add(promoField);
-        promoPanel.add(applyPromoBtn);
-        contentPanel.add(promoPanel);
-        contentPanel.add(Box.createVerticalStrut(10));
-
-        // Payment Method & Card Details
+        // Payment Card Details
         JPanel payPanel = new JPanel(new GridBagLayout());
-        payPanel.setBorder(BorderFactory.createTitledBorder("Simulated Payment Method"));
+        payPanel.setBorder(BorderFactory.createTitledBorder("Payment Card"));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(4, 4, 4, 4);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        creditRadio = new JRadioButton("Credit Card", true);
-        debitRadio = new JRadioButton("Debit Card");
-        paypalRadio = new JRadioButton("PayPal");
-        ButtonGroup bg = new ButtonGroup();
-        bg.add(creditRadio);
-        bg.add(debitRadio);
-        bg.add(paypalRadio);
-
-        JPanel methodRadioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        methodRadioPanel.add(creditRadio);
-        methodRadioPanel.add(debitRadio);
-        methodRadioPanel.add(paypalRadio);
-
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
-        payPanel.add(methodRadioPanel, gbc);
-
-        gbc.gridwidth = 1;
-        gbc.gridx = 0; gbc.gridy = 1;
+        gbc.gridx = 0; gbc.gridy = 0;
         payPanel.add(new JLabel("Card Number:"), gbc);
         gbc.gridx = 1;
         cardNumField = new JTextField("4500123456789012", 16);
         payPanel.add(cardNumField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 2;
+        gbc.gridx = 0; gbc.gridy = 1;
         payPanel.add(new JLabel("Expiry (MM/YY):"), gbc);
         gbc.gridx = 1;
         expiryField = new JTextField("12/28", 5);
         payPanel.add(expiryField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 3;
+        gbc.gridx = 0; gbc.gridy = 2;
         payPanel.add(new JLabel("CVV:"), gbc);
         gbc.gridx = 1;
         cvvField = new JTextField("123", 4);
@@ -123,11 +89,13 @@ public class PaymentDialog extends JDialog {
         contentPanel.add(payPanel);
         contentPanel.add(Box.createVerticalStrut(10));
 
-        // Total Price & Actions
-        totalLabel = new JLabel(String.format("Total Payable: $%.2f", totalAmount));
+        // Total Price
+        JPanel totalPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JLabel totalLabel = new JLabel(String.format("Total Payable: $%.2f", totalAmount));
         totalLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
         totalLabel.setForeground(new Color(33, 115, 70));
-        contentPanel.add(totalLabel);
+        totalPanel.add(totalLabel);
+        contentPanel.add(totalPanel);
 
         add(contentPanel, BorderLayout.CENTER);
 
@@ -137,9 +105,7 @@ public class PaymentDialog extends JDialog {
         cancelBtn.addActionListener(e -> dispose());
 
         JButton payBtn = new JButton("Confirm & Pay");
-        payBtn.setBackground(new Color(33, 115, 70));
-        payBtn.setForeground(Color.WHITE);
-        payBtn.setFocusPainted(false);
+        payBtn.setForeground(new Color(0, 90, 180));
         payBtn.addActionListener(e -> processPayment());
 
         actionPanel.add(cancelBtn);
@@ -147,48 +113,19 @@ public class PaymentDialog extends JDialog {
         add(actionPanel, BorderLayout.SOUTH);
     }
 
-    private void applyPromotion() {
-        String code = promoField.getText().trim().toUpperCase();
-        if (code.equals("WINTER15")) {
-            discountPercentage = 15.0;
-            updateTotal();
-            JOptionPane.showMessageDialog(this, "Winter Holiday Promo applied! 15% discount.", "Promo Applied", JOptionPane.INFORMATION_MESSAGE);
-        } else if (code.equals("ROCKY20")) {
-            discountPercentage = 20.0;
-            updateTotal();
-            JOptionPane.showMessageDialog(this, "Rocky Mountain Promo applied! 20% discount.", "Promo Applied", JOptionPane.INFORMATION_MESSAGE);
-        } else if (code.equals("EARLY10")) {
-            discountPercentage = 10.0;
-            updateTotal();
-            JOptionPane.showMessageDialog(this, "Early Bird Promo applied! 10% discount.", "Promo Applied", JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this, "Invalid or expired promotional code.", "Promo Error", JOptionPane.WARNING_MESSAGE);
-        }
-    }
-
-    private void updateTotal() {
-        totalAmount = seat.getPrice() * (1.0 - (discountPercentage / 100.0));
-        totalLabel.setText(String.format("Total Payable: $%.2f (%.0f%% off)", totalAmount, discountPercentage));
-    }
-
     private void processPayment() {
-        if (paypalRadio.isSelected()) {
-            selectedMethod = PaymentMethod.PAYPAL;
-            maskedCardNumber = "PAYPAL-ACCOUNT";
-        } else {
-            selectedMethod = creditRadio.isSelected() ? PaymentMethod.CREDIT_CARD : PaymentMethod.DEBIT_CARD;
-            String cardNum = cardNumField.getText();
-            String expiry = expiryField.getText().trim();
-            String cvv = cvvField.getText().trim();
+        selectedMethod = PaymentMethod.CREDIT_CARD;
+        String cardNum = cardNumField.getText();
+        String expiry = expiryField.getText().trim();
+        String cvv = cvvField.getText().trim();
 
-            if (!paymentController.validatePaymentInput(selectedMethod, cardNum, expiry, cvv)) {
-                JOptionPane.showMessageDialog(this,
-                        "Please enter valid simulated card details:\n- Card number (min 12 digits)\n- Expiry (MM/YY)\n- CVV (3-4 digits)",
-                        "Validation Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            maskedCardNumber = paymentController.maskCardNumber(cardNum);
+        if (!paymentController.validatePaymentInput(selectedMethod, cardNum, expiry, cvv)) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter valid simulated card details:\n- Card number (min 12 digits)\n- Expiry (MM/YY)\n- CVV (3-4 digits)",
+                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+            return;
         }
+        maskedCardNumber = paymentController.maskCardNumber(cardNum);
 
         paymentConfirmed = true;
         dispose();

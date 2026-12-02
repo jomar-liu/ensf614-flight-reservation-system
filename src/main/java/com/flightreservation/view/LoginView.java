@@ -69,9 +69,7 @@ public class LoginView extends JPanel {
         btnPanel.setOpaque(false);
 
         JButton loginBtn = new JButton("Login");
-        loginBtn.setBackground(new Color(33, 115, 70));
-        loginBtn.setForeground(Color.WHITE);
-        loginBtn.setFocusPainted(false);
+        loginBtn.setForeground(new Color(0, 90, 180));
         loginBtn.setPreferredSize(new Dimension(100, 32));
         loginBtn.addActionListener(e -> attemptLogin());
 
@@ -160,8 +158,7 @@ public class LoginView extends JPanel {
         cancelBtn.addActionListener(e -> dialog.dispose());
 
         JButton submitBtn = new JButton("Create Account");
-        submitBtn.setBackground(new Color(33, 115, 70));
-        submitBtn.setForeground(Color.WHITE);
+        submitBtn.setForeground(new Color(0, 90, 180));
         submitBtn.addActionListener(e -> {
             boolean ok = authController.registerCustomer(
                     uField.getText(),

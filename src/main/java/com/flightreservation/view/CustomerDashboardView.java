@@ -58,9 +58,7 @@ public class CustomerDashboardView extends JPanel {
 
         JPanel bookBtnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton bookBtn = new JButton("Book Selected Flight");
-        bookBtn.setBackground(new Color(33, 115, 70));
-        bookBtn.setForeground(Color.WHITE);
-        bookBtn.setFocusPainted(false);
+        bookBtn.setForeground(new Color(0, 90, 180));
         bookBtn.addActionListener(e -> bookSelectedFlight());
         bookBtnPanel.add(bookBtn);
         searchTab.add(bookBtnPanel, BorderLayout.SOUTH);
@@ -165,9 +163,7 @@ public class CustomerDashboardView extends JPanel {
 
         gbc.gridx = 1; gbc.gridy = 5;
         JButton saveBtn = new JButton("Save Profile Changes");
-        saveBtn.setBackground(new Color(33, 115, 70));
-        saveBtn.setForeground(Color.WHITE);
-        saveBtn.setFocusPainted(false);
+        saveBtn.setForeground(new Color(0, 90, 180));
         saveBtn.addActionListener(e -> saveProfile());
         form.add(saveBtn, gbc);
 

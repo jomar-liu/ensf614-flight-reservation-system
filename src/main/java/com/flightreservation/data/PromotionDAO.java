@@ -22,7 +22,7 @@ public class PromotionDAO {
 
     public List<Promotion> getActivePromotionsForMonth(String monthYear) {
         List<Promotion> list = new ArrayList<>();
-        String sql = "SELECT promotion_id, title, description, discount_percentage, promo_code, valid_month, is_active " +
+        String sql = "SELECT promotion_id, title, description, valid_month, is_active " +
                      "FROM promotions WHERE is_active = 1 AND valid_month = ? ORDER BY promotion_id";
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -70,8 +70,6 @@ public class PromotionDAO {
                 rs.getInt("promotion_id"),
                 rs.getString("title"),
                 rs.getString("description"),
-                rs.getDouble("discount_percentage"),
-                rs.getString("promo_code"),
                 rs.getString("valid_month"),
                 rs.getInt("is_active") == 1
         );

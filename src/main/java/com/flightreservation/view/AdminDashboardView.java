@@ -68,9 +68,7 @@ public class AdminDashboardView extends JPanel {
         refreshBtn.addActionListener(e -> loadFlights());
 
         JButton addBtn = new JButton("Add Flight");
-        addBtn.setBackground(new Color(33, 115, 70));
-        addBtn.setForeground(Color.WHITE);
-        addBtn.setFocusPainted(false);
+        addBtn.setForeground(new Color(0, 90, 180));
         addBtn.addActionListener(e -> showAddFlightDialog());
 
         JButton editBtn = new JButton("Update Status / Details");
@@ -187,8 +185,7 @@ public class AdminDashboardView extends JPanel {
         cancelBtn.addActionListener(e -> dialog.dispose());
 
         JButton saveBtn = new JButton("Create Flight");
-        saveBtn.setBackground(new Color(33, 115, 70));
-        saveBtn.setForeground(Color.WHITE);
+        saveBtn.setForeground(new Color(0, 90, 180));
         saveBtn.addActionListener(e -> {
             try {
                 double price = Double.parseDouble(priceField.getText().trim());

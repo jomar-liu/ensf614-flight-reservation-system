@@ -49,7 +49,7 @@ INSERT OR IGNORE INTO seats (flight_id, seat_number, seat_class, price, is_avail
 (2, '14B', 'ECONOMY', 299.00, 1);
 
 -- 6. Insert Promotions
-INSERT OR IGNORE INTO promotions (promotion_id, title, description, discount_percentage, promo_code, valid_month, is_active) VALUES
-(1, 'Winter Holiday Getaway', 'Save 15% on all domestic flights booked this month!', 15.0, 'WINTER15', '2026-11', 1),
-(2, 'Rocky Mountain Explorer', 'Get 20% off flights departing from or arriving in Calgary!', 20.0, 'ROCKY20', '2026-11', 1),
-(3, 'Early Bird Special', 'Enjoy 10% off flights booked 30 days in advance.', 10.0, 'EARLY10', '2026-12', 1);
+INSERT OR IGNORE INTO promotions (promotion_id, title, description, valid_month, is_active) VALUES
+(1, 'Double Loyalty Miles', 'Earn 2x frequent-flyer miles on all domestic flights booked this month!', '2026-12', 1),
+(2, 'Complimentary Lounge Access', 'Enjoy free airport lounge access on flights departing from Calgary this month.', '2026-12', 1),
+(3, 'Free Checked Bag & Priority Boarding', 'Receive one complimentary checked bag and priority boarding on bookings made this month.', '2026-12', 1);

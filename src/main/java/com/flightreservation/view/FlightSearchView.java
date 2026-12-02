@@ -69,9 +69,7 @@ public class FlightSearchView extends JPanel {
         gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 4;
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton searchBtn = new JButton("Search Flights");
-        searchBtn.setBackground(new Color(33, 115, 70));
-        searchBtn.setForeground(Color.WHITE);
-        searchBtn.setFocusPainted(false);
+        searchBtn.setForeground(new Color(0, 90, 180));
         searchBtn.addActionListener(e -> performSearch());
 
         JButton resetBtn = new JButton("Reset Filters");

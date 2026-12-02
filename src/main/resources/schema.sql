@@ -88,8 +88,6 @@ CREATE TABLE IF NOT EXISTS promotions (
     promotion_id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
-    discount_percentage REAL NOT NULL CHECK(discount_percentage > 0 AND discount_percentage <= 100),
-    promo_code TEXT NOT NULL UNIQUE,
     valid_month TEXT NOT NULL, -- Format: YYYY-MM
     is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1))
 );

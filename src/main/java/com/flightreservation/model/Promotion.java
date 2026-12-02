@@ -8,8 +8,6 @@ public class Promotion {
     private int promotionId;
     private String title;
     private String description;
-    private double discountPercentage;
-    private String promoCode;
     private String validMonth; // "YYYY-MM"
     private boolean active;
 
@@ -18,12 +16,10 @@ public class Promotion {
     }
 
     public Promotion(int promotionId, String title, String description,
-                     double discountPercentage, String promoCode, String validMonth, boolean active) {
+                     String validMonth, boolean active) {
         this.promotionId = promotionId;
         this.title = title;
         this.description = description;
-        this.discountPercentage = discountPercentage;
-        this.promoCode = promoCode;
         this.validMonth = validMonth;
         this.active = active;
     }
@@ -52,22 +48,6 @@ public class Promotion {
         this.description = description;
     }
 
-    public double getDiscountPercentage() {
-        return discountPercentage;
-    }
-
-    public void setDiscountPercentage(double discountPercentage) {
-        this.discountPercentage = discountPercentage;
-    }
-
-    public String getPromoCode() {
-        return promoCode;
-    }
-
-    public void setPromoCode(String promoCode) {
-        this.promoCode = promoCode;
-    }
-
     public String getValidMonth() {
         return validMonth;
     }
@@ -86,6 +66,6 @@ public class Promotion {
 
     @Override
     public String toString() {
-        return title + " (" + discountPercentage + "% off with code " + promoCode + ")";
+        return title + " - " + description;
     }
 }

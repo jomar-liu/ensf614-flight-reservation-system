@@ -93,9 +93,7 @@ public class BookingDialog extends JDialog {
         cancelBtn.addActionListener(e -> dispose());
 
         JButton proceedBtn = new JButton("Proceed to Payment");
-        proceedBtn.setBackground(new Color(33, 115, 70));
-        proceedBtn.setForeground(Color.WHITE);
-        proceedBtn.setFocusPainted(false);
+        proceedBtn.setForeground(new Color(0, 90, 180));
         proceedBtn.setEnabled(!seats.isEmpty());
         proceedBtn.addActionListener(e -> proceedToPayment());
 

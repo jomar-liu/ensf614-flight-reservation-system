@@ -12,24 +12,25 @@ import java.awt.*;
 public class PromotionDialog extends JDialog {
 
     public PromotionDialog(Frame parent, Promotion promotion) {
-        super(parent, "Exclusive Monthly Promotion!", true);
-        setSize(420, 260);
-        setLocationRelativeTo(parent);
+        super(parent, "Monthly Promotional News", true);
         setResizable(false);
         initComponents(promotion);
+        pack();
+        setMinimumSize(new Dimension(420, getHeight()));
+        setLocationRelativeTo(parent);
     }
 
     private void initComponents(Promotion promotion) {
-        setLayout(new BorderLayout(15, 15));
+        setLayout(new BorderLayout(10, 10));
 
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 15, 20));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 15, 24));
         panel.setBackground(new Color(248, 249, 250));
 
-        JLabel tagLabel = new JLabel("SPECIAL MONTHLY OFFER");
+        JLabel tagLabel = new JLabel("MONTHLY PROMOTIONAL NEWS");
         tagLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
-        tagLabel.setForeground(new Color(220, 53, 69));
+        tagLabel.setForeground(new Color(0, 90, 180));
         tagLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(tagLabel);
         panel.add(Box.createVerticalStrut(8));
@@ -38,35 +39,23 @@ public class PromotionDialog extends JDialog {
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(titleLabel);
-        panel.add(Box.createVerticalStrut(10));
+        panel.add(Box.createVerticalStrut(12));
 
         JTextArea descArea = new JTextArea(promotion.getDescription());
         descArea.setWrapStyleWord(true);
         descArea.setLineWrap(true);
         descArea.setEditable(false);
         descArea.setOpaque(false);
+        descArea.setColumns(32);
         descArea.setFont(new Font("SansSerif", Font.PLAIN, 13));
         descArea.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(descArea);
-        panel.add(Box.createVerticalStrut(15));
-
-        JPanel codeBox = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        codeBox.setBorder(BorderFactory.createDashedBorder(new Color(33, 115, 70), 2, 4, 2, true));
-        codeBox.setBackground(new Color(230, 245, 235));
-        JLabel codeLabel = new JLabel("Use Promo Code: " + promotion.getPromoCode() + " (" + String.format("%.0f", promotion.getDiscountPercentage()) + "% OFF)");
-        codeLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
-        codeLabel.setForeground(new Color(33, 115, 70));
-        codeBox.add(codeLabel);
-        codeBox.setAlignmentX(Component.CENTER_ALIGNMENT);
-        panel.add(codeBox);
 
         add(panel, BorderLayout.CENTER);
 
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        JButton okBtn = new JButton("Claim Discount & Continue");
-        okBtn.setBackground(new Color(33, 115, 70));
-        okBtn.setForeground(Color.WHITE);
-        okBtn.setFocusPainted(false);
+        JButton okBtn = new JButton("Continue");
+        okBtn.setForeground(new Color(0, 90, 180));
         okBtn.addActionListener(e -> dispose());
         btnPanel.add(okBtn);
         add(btnPanel, BorderLayout.SOUTH);
