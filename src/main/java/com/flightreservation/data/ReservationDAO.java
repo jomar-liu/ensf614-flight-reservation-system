@@ -1,5 +1,6 @@
 package com.flightreservation.data;
 
+import com.flightreservation.model.Payment;
 import com.flightreservation.model.Reservation;
 import com.flightreservation.model.ReservationStatus;
 
@@ -20,15 +21,52 @@ public class ReservationDAO {
     private final CustomerDAO customerDAO;
     private final FlightDAO flightDAO;
     private final SeatDAO seatDAO;
+    private final PaymentDAO paymentDAO;
 
     public ReservationDAO() {
         this.dbManager = DatabaseManager.getInstance();
         this.customerDAO = new CustomerDAO();
         this.flightDAO = new FlightDAO();
         this.seatDAO = new SeatDAO();
+        this.paymentDAO = new PaymentDAO();
     }
 
-    public int createReservation(Reservation reservation, Connection conn) throws SQLException {
+    public Reservation createReservationWithPayment(Reservation reservation, Payment payment) {
+        Connection conn = null;
+        try {
+            conn = dbManager.getConnection();
+            conn.setAutoCommit(false);
+
+            // Reserve seat
+            seatDAO.setSeatAvailability(reservation.getSeatId(), false, conn);
+
+            // Insert reservation
+            int resId = createReservation(reservation, conn);
+            if (resId <= 0) {
+                conn.rollback();
+                return null;
+            }
+
+            // Record simulated payment
+            payment.setReservationId(resId);
+            paymentDAO.createPayment(payment, conn);
+
+            conn.commit();
+            return getReservationById(resId);
+        } catch (SQLException e) {
+            if (conn != null) {
+                try { conn.rollback(); } catch (SQLException ignored) {}
+            }
+            e.printStackTrace();
+            return null;
+        } finally {
+            if (conn != null) {
+                try { conn.close(); } catch (SQLException ignored) {}
+            }
+        }
+    }
+
+    private int createReservation(Reservation reservation, Connection conn) throws SQLException {
         String sql = "INSERT INTO reservations (reservation_code, customer_id, flight_id, seat_id, status) VALUES (?, ?, ?, ?, ?)";
         boolean closeAfter = false;
         if (conn == null) {
@@ -97,23 +135,6 @@ public class ReservationDAO {
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, reservationId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapRowToReservation(rs);
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    public Reservation getReservationByCode(String code) {
-        String sql = "SELECT reservation_id, reservation_code, customer_id, flight_id, seat_id, booking_date, status " +
-                     "FROM reservations WHERE UPPER(reservation_code) = UPPER(?)";
-        try (Connection conn = dbManager.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, code.trim());
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return mapRowToReservation(rs);

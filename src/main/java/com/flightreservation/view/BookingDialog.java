@@ -126,7 +126,6 @@ public class BookingDialog extends JDialog {
                     customer.getCustomerId(),
                     flight.getFlightId(),
                     selectedSeat.getSeatId(),
-                    paymentDialog.getSelectedMethod(),
                     paymentDialog.getMaskedCardNumber(),
                     paymentDialog.getTotalAmount()
             );

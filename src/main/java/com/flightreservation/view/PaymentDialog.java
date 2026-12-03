@@ -2,7 +2,6 @@ package com.flightreservation.view;
 
 import com.flightreservation.controller.PaymentController;
 import com.flightreservation.model.Flight;
-import com.flightreservation.model.PaymentMethod;
 import com.flightreservation.model.Seat;
 
 import javax.swing.*;
@@ -19,7 +18,6 @@ public class PaymentDialog extends JDialog {
 
     private final double totalAmount;
     private boolean paymentConfirmed = false;
-    private PaymentMethod selectedMethod = PaymentMethod.CREDIT_CARD;
     private String maskedCardNumber = "N/A";
 
     private JTextField cardNumField;
@@ -114,12 +112,11 @@ public class PaymentDialog extends JDialog {
     }
 
     private void processPayment() {
-        selectedMethod = PaymentMethod.CREDIT_CARD;
         String cardNum = cardNumField.getText();
         String expiry = expiryField.getText().trim();
         String cvv = cvvField.getText().trim();
 
-        if (!paymentController.validatePaymentInput(selectedMethod, cardNum, expiry, cvv)) {
+        if (!paymentController.validatePaymentInput(cardNum, expiry, cvv)) {
             JOptionPane.showMessageDialog(this,
                     "Please enter valid simulated card details:\n- Card number (min 12 digits)\n- Expiry (MM/YY)\n- CVV (3-4 digits)",
                     "Validation Error", JOptionPane.ERROR_MESSAGE);
@@ -137,10 +134,6 @@ public class PaymentDialog extends JDialog {
 
     public double getTotalAmount() {
         return totalAmount;
-    }
-
-    public PaymentMethod getSelectedMethod() {
-        return selectedMethod;
     }
 
     public String getMaskedCardNumber() {

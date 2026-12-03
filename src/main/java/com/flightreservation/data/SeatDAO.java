@@ -21,24 +21,6 @@ public class SeatDAO {
         this.dbManager = DatabaseManager.getInstance();
     }
 
-    public List<Seat> getSeatsByFlightId(int flightId) {
-        List<Seat> list = new ArrayList<>();
-        String sql = "SELECT seat_id, flight_id, seat_number, seat_class, price, is_available " +
-                     "FROM seats WHERE flight_id = ? ORDER BY seat_class, seat_number";
-        try (Connection conn = dbManager.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, flightId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRowToSeat(rs));
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return list;
-    }
-
     public List<Seat> getAvailableSeatsByFlightId(int flightId) {
         List<Seat> list = new ArrayList<>();
         String sql = "SELECT seat_id, flight_id, seat_number, seat_class, price, is_available " +

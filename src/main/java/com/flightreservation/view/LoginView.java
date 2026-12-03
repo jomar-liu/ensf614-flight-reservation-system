@@ -43,7 +43,7 @@ public class LoginView extends JPanel {
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         card.add(titleLabel);
 
-        JLabel subLabel = new JLabel("ENSF 614 Term Project - Desktop Simulation");
+        JLabel subLabel = new JLabel("ENSF 614 Term Project");
         subLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
         subLabel.setForeground(Color.GRAY);
         subLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -144,12 +144,12 @@ public class LoginView extends JPanel {
         JTextField emField = new JTextField();
         JTextField phField = new JTextField();
 
-        form.add(new JLabel("Username:")); form.add(uField);
-        form.add(new JLabel("Password:")); form.add(pField);
-        form.add(new JLabel("First Name:")); form.add(fnField);
-        form.add(new JLabel("Last Name:")); form.add(lnField);
-        form.add(new JLabel("Email Address:")); form.add(emField);
-        form.add(new JLabel("Phone Number:")); form.add(phField);
+        form.add(new JLabel("Username*:")); form.add(uField);
+        form.add(new JLabel("Password*:")); form.add(pField);
+        form.add(new JLabel("First Name*:")); form.add(fnField);
+        form.add(new JLabel("Last Name*:")); form.add(lnField);
+        form.add(new JLabel("Email*:")); form.add(emField);
+        form.add(new JLabel("Phone:")); form.add(phField);
 
         dialog.add(form, BorderLayout.CENTER);
 
@@ -160,22 +160,33 @@ public class LoginView extends JPanel {
         JButton submitBtn = new JButton("Create Account");
         submitBtn.setForeground(new Color(0, 90, 180));
         submitBtn.addActionListener(e -> {
+            String username = uField.getText().trim();
+            String password = new String(pField.getPassword()).trim();
+            String firstName = fnField.getText().trim();
+            String lastName = lnField.getText().trim();
+            String email = emField.getText().trim();
+            String phone = phField.getText().trim();
+
+            if (username.isEmpty() || password.isEmpty() || firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "Username, password, first name, last name, and email are required.", "Input Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             boolean ok = authController.registerCustomer(
-                    uField.getText(),
-                    new String(pField.getPassword()),
-                    fnField.getText(),
-                    lnField.getText(),
-                    emField.getText(),
-                    phField.getText(),
-                    ""
+                    username,
+                    password,
+                    firstName,
+                    lastName,
+                    email,
+                    phone
             );
             if (ok) {
                 JOptionPane.showMessageDialog(dialog, "Account created successfully! You can now login.", "Registration Success", JOptionPane.INFORMATION_MESSAGE);
-                usernameField.setText(uField.getText().trim());
-                passwordField.setText(new String(pField.getPassword()));
+                usernameField.setText(username);
+                passwordField.setText(password);
                 dialog.dispose();
             } else {
-                JOptionPane.showMessageDialog(dialog, "Registration failed. Username may already be in use.", "Registration Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dialog, "Registration failed. Username or email may already be in use.", "Registration Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 

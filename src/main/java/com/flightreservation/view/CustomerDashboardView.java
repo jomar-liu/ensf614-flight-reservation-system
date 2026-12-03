@@ -3,8 +3,10 @@ package com.flightreservation.view;
 import com.flightreservation.controller.BookingController;
 import com.flightreservation.controller.CustomerManagementController;
 import com.flightreservation.controller.FlightSearchController;
+import com.flightreservation.controller.PaymentController;
 import com.flightreservation.model.Customer;
 import com.flightreservation.model.Flight;
+import com.flightreservation.model.Payment;
 import com.flightreservation.model.Reservation;
 import com.flightreservation.model.ReservationStatus;
 import com.flightreservation.model.Seat;
@@ -23,6 +25,7 @@ public class CustomerDashboardView extends JPanel {
     private final FlightSearchController searchController;
     private final BookingController bookingController;
     private final CustomerManagementController customerController;
+    private final PaymentController paymentController;
     private final Frame parentFrame;
 
     private FlightSearchView flightSearchView;
@@ -35,7 +38,6 @@ public class CustomerDashboardView extends JPanel {
     private JTextField lastNameField;
     private JTextField emailField;
     private JTextField phoneField;
-    private JTextField addressField;
 
     public CustomerDashboardView(Frame parentFrame, Customer customer) {
         this.parentFrame = parentFrame;
@@ -43,6 +45,7 @@ public class CustomerDashboardView extends JPanel {
         this.searchController = new FlightSearchController();
         this.bookingController = new BookingController();
         this.customerController = new CustomerManagementController();
+        this.paymentController = new PaymentController();
 
         setLayout(new BorderLayout());
         initComponents();
@@ -108,14 +111,19 @@ public class CustomerDashboardView extends JPanel {
         JButton refreshBtn = new JButton("Refresh");
         refreshBtn.addActionListener(e -> loadReservations());
 
-        JButton cancelBtn = new JButton("Cancel Reservation");
+        JButton confirmBtn = new JButton("View");
+        confirmBtn.setForeground(new Color(0, 90, 180));
+        confirmBtn.addActionListener(e -> viewSelectedConfirmation());
+
+        JButton cancelBtn = new JButton("Cancel");
         cancelBtn.setForeground(new Color(180, 40, 40));
         cancelBtn.addActionListener(e -> cancelSelectedReservation());
 
-        JButton modifyBtn = new JButton("Modify Seat");
+        JButton modifyBtn = new JButton("Modify");
         modifyBtn.addActionListener(e -> modifySelectedSeat());
 
         btnPanel.add(refreshBtn);
+        btnPanel.add(confirmBtn);
         btnPanel.add(modifyBtn);
         btnPanel.add(cancelBtn);
         panel.add(btnPanel, BorderLayout.SOUTH);
@@ -132,19 +140,19 @@ public class CustomerDashboardView extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         gbc.gridx = 0; gbc.gridy = 0;
-        form.add(new JLabel("First Name:"), gbc);
+        form.add(new JLabel("First Name*:"), gbc);
         gbc.gridx = 1;
         firstNameField = new JTextField(customer.getFirstName(), 20);
         form.add(firstNameField, gbc);
 
         gbc.gridx = 0; gbc.gridy = 1;
-        form.add(new JLabel("Last Name:"), gbc);
+        form.add(new JLabel("Last Name*:"), gbc);
         gbc.gridx = 1;
         lastNameField = new JTextField(customer.getLastName(), 20);
         form.add(lastNameField, gbc);
 
         gbc.gridx = 0; gbc.gridy = 2;
-        form.add(new JLabel("Email:"), gbc);
+        form.add(new JLabel("Email*:"), gbc);
         gbc.gridx = 1;
         emailField = new JTextField(customer.getEmail(), 20);
         form.add(emailField, gbc);
@@ -155,13 +163,7 @@ public class CustomerDashboardView extends JPanel {
         phoneField = new JTextField(customer.getPhone(), 20);
         form.add(phoneField, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 4;
-        form.add(new JLabel("Address:"), gbc);
-        gbc.gridx = 1;
-        addressField = new JTextField(customer.getAddress(), 20);
-        form.add(addressField, gbc);
-
-        gbc.gridx = 1; gbc.gridy = 5;
+        gbc.gridx = 1; gbc.gridy = 4;
         JButton saveBtn = new JButton("Save Profile Changes");
         saveBtn.setForeground(new Color(0, 90, 180));
         saveBtn.addActionListener(e -> saveProfile());
@@ -206,6 +208,55 @@ public class CustomerDashboardView extends JPanel {
                     r.getBookingDate()
             });
         }
+    }
+
+    private void viewSelectedConfirmation() {
+        int selectedRow = bookingsTable.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a reservation to view confirmation.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int resId = (int) bookingsModel.getValueAt(selectedRow, 0);
+        Reservation res = null;
+        for (Reservation r : currentReservations) {
+            if (r.getReservationId() == resId) {
+                res = r;
+                break;
+            }
+        }
+        if (res == null) return;
+
+        Flight f = res.getFlight();
+        Seat s = res.getSeat();
+        Payment p = paymentController.getPaymentForReservation(resId);
+
+        StringBuilder msg = new StringBuilder();
+        msg.append("BOOKING CONFIRMATION\n");
+        msg.append("----------------------------------------\n");
+        msg.append("Confirmation Code: ").append(res.getReservationCode()).append("\n");
+        msg.append("Status: ").append(res.getStatus().getDisplayName()).append("\n");
+        msg.append("Booking Date: ").append(res.getBookingDate()).append("\n\n");
+        msg.append("Passenger: ").append(customer.getFullName()).append("\n");
+        msg.append("Email: ").append(customer.getEmail()).append("\n\n");
+        if (f != null) {
+            msg.append("Flight: ").append(f.getFlightNumber()).append(" (").append(f.getAirline()).append(")\n");
+            msg.append("Aircraft: ").append(f.getAircraft()).append("\n");
+            msg.append("Route: ").append(f.getOrigin()).append(" -> ").append(f.getDestination()).append("\n");
+            msg.append("Departure: ").append(f.getDepartureTime()).append("\n");
+            msg.append("Arrival: ").append(f.getArrivalTime()).append("\n");
+        }
+        if (s != null) {
+            msg.append("Seat: ").append(s.getSeatNumber()).append(" (").append(s.getSeatClass().getDisplayName()).append(")\n");
+        }
+        if (p != null) {
+            msg.append("\nPayment Amount: $").append(String.format("%.2f", p.getAmount())).append("\n");
+            msg.append("Card: ").append(p.getCardNumberMasked()).append("\n");
+        }
+
+        JOptionPane.showMessageDialog(this, msg.toString(),
+                "Booking Confirmation - " + res.getReservationCode(),
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void cancelSelectedReservation() {
@@ -266,9 +317,14 @@ public class CustomerDashboardView extends JPanel {
             return;
         }
 
+        Seat currentSeat = res.getSeat();
         List<Seat> availableSeats = searchController.getAvailableSeats(res.getFlightId());
+        if (currentSeat != null) {
+            availableSeats.removeIf(s -> s.getSeatClass() != currentSeat.getSeatClass());
+        }
         if (availableSeats.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "No other seats are currently available on this flight.", "No Seats", JOptionPane.INFORMATION_MESSAGE);
+            String className = currentSeat != null ? currentSeat.getSeatClass().getDisplayName() + " " : "";
+            JOptionPane.showMessageDialog(this, "No other " + className + "seats are currently available on this flight.", "No Seats", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
@@ -277,7 +333,7 @@ public class CustomerDashboardView extends JPanel {
         if (opt == JOptionPane.OK_OPTION) {
             Seat newSeat = (Seat) combo.getSelectedItem();
             if (newSeat != null) {
-                boolean ok = bookingController.modifyBookingSeat(resId, newSeat.getSeatId());
+                boolean ok = bookingController.modifyBookingSeat(resId, newSeat.getSeatId(), true);
                 if (ok) {
                     JOptionPane.showMessageDialog(this, "Seat successfully changed to " + newSeat.getSeatNumber() + "!", "Modified", JOptionPane.INFORMATION_MESSAGE);
                     loadReservations();
@@ -290,11 +346,20 @@ public class CustomerDashboardView extends JPanel {
     }
 
     private void saveProfile() {
-        customer.setFirstName(firstNameField.getText().trim());
-        customer.setLastName(lastNameField.getText().trim());
-        customer.setEmail(emailField.getText().trim());
-        customer.setPhone(phoneField.getText().trim());
-        customer.setAddress(addressField.getText().trim());
+        String firstName = firstNameField.getText().trim();
+        String lastName = lastNameField.getText().trim();
+        String email = emailField.getText().trim();
+        String phone = phoneField.getText().trim();
+
+        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "First name, last name, and email are required.", "Input Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        customer.setFirstName(firstName);
+        customer.setLastName(lastName);
+        customer.setEmail(email);
+        customer.setPhone(phone);
 
         boolean ok = customerController.updateCustomerProfile(customer);
         if (ok) {

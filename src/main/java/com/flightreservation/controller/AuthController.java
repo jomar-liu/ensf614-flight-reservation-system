@@ -13,7 +13,6 @@ import com.flightreservation.model.UserRole;
 public class AuthController {
     private final UserDAO userDAO;
     private final CustomerDAO customerDAO;
-    private User currentUser;
 
     public AuthController() {
         this.userDAO = new UserDAO();
@@ -24,24 +23,16 @@ public class AuthController {
         if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
             return null;
         }
-        User user = userDAO.authenticate(username.trim(), password.trim());
-        if (user != null) {
-            this.currentUser = user;
-        }
-        return user;
+        return userDAO.authenticate(username.trim(), password.trim());
     }
 
     public void logout() {
-        this.currentUser = null;
-    }
-
-    public User getCurrentUser() {
-        return currentUser;
+        // Session cleared by MainFrame
     }
 
     public boolean registerCustomer(String username, String password, String firstName,
-                                    String lastName, String email, String phone, String address) {
-        if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+                                    String lastName, String email, String phone) {
+        if (isBlank(username) || isBlank(password) || isBlank(firstName) || isBlank(lastName) || isBlank(email)) {
             return false;
         }
         if (userDAO.findByUsername(username.trim()) != null) {
@@ -54,13 +45,16 @@ public class AuthController {
         }
 
         Customer customer = new Customer(userId, username.trim(), password.trim(), 0,
-                firstName != null ? firstName.trim() : "",
-                lastName != null ? lastName.trim() : "",
-                email != null ? email.trim() : "",
-                phone != null ? phone.trim() : "",
-                address != null ? address.trim() : "");
+                firstName.trim(),
+                lastName.trim(),
+                email.trim(),
+                phone != null ? phone.trim() : "");
 
         int customerId = customerDAO.createCustomer(customer);
         return customerId > 0;
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

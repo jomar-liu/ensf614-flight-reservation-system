@@ -8,7 +8,6 @@ public class Payment {
     private int paymentId;
     private int reservationId;
     private double amount;
-    private PaymentMethod paymentMethod;
     private String cardNumberMasked;
     private String paymentDate;
     private PaymentStatus status;
@@ -18,12 +17,10 @@ public class Payment {
     }
 
     public Payment(int paymentId, int reservationId, double amount,
-                   PaymentMethod paymentMethod, String cardNumberMasked,
-                   String paymentDate, PaymentStatus status) {
+                   String cardNumberMasked, String paymentDate, PaymentStatus status) {
         this.paymentId = paymentId;
         this.reservationId = reservationId;
         this.amount = amount;
-        this.paymentMethod = paymentMethod;
         this.cardNumberMasked = cardNumberMasked;
         this.paymentDate = paymentDate;
         this.status = status != null ? status : PaymentStatus.COMPLETED;
@@ -51,14 +48,6 @@ public class Payment {
 
     public void setAmount(double amount) {
         this.amount = amount;
-    }
-
-    public PaymentMethod getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public void setPaymentMethod(PaymentMethod paymentMethod) {
-        this.paymentMethod = paymentMethod;
     }
 
     public String getCardNumberMasked() {

@@ -88,7 +88,7 @@ public class FlightSearchView extends JPanel {
         add(filterPanel, BorderLayout.NORTH);
 
         // Flight Table
-        String[] columns = {"ID", "Flight #", "Airline", "Origin", "Destination", "Departure", "Arrival", "Base Price", "Seats Available", "Status"};
+        String[] columns = {"ID", "Flight #", "Airline", "Origin", "Destination", "Departure", "Arrival", "Base Price", "Aircraft", "Seats Available"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -148,10 +148,15 @@ public class FlightSearchView extends JPanel {
                     f.getDepartureTime(),
                     f.getArrivalTime(),
                     String.format("$%.2f", f.getBasePrice()),
-                    f.getAvailableSeatsCount(),
-                    f.getStatus().getDisplayName()
+                    f.getAircraft(),
+                    f.getAvailableSeatsCount()
             });
         }
+    }
+
+    public void refresh() {
+        loadFilters();
+        performSearch();
     }
 
     public Flight getSelectedFlight() {

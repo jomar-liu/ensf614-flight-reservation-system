@@ -19,18 +19,10 @@ CREATE TABLE IF NOT EXISTS customers (
     last_name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     phone TEXT,
-    address TEXT,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- 3. Aircraft Table
-CREATE TABLE IF NOT EXISTS aircraft (
-    aircraft_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    model TEXT NOT NULL,
-    total_seats INTEGER NOT NULL CHECK(total_seats > 0)
-);
-
--- 4. Flights Table
+-- 3. Flights Table
 CREATE TABLE IF NOT EXISTS flights (
     flight_id INTEGER PRIMARY KEY AUTOINCREMENT,
     flight_number TEXT NOT NULL UNIQUE,
@@ -40,9 +32,7 @@ CREATE TABLE IF NOT EXISTS flights (
     departure_time TEXT NOT NULL, -- ISO-8601 string: YYYY-MM-DD HH:MM
     arrival_time TEXT NOT NULL,
     base_price REAL NOT NULL CHECK(base_price >= 0),
-    aircraft_id INTEGER NOT NULL,
-    status TEXT NOT NULL DEFAULT 'SCHEDULED' CHECK(status IN ('SCHEDULED', 'DELAYED', 'CANCELLED', 'COMPLETED')),
-    FOREIGN KEY (aircraft_id) REFERENCES aircraft(aircraft_id) ON DELETE RESTRICT
+    aircraft TEXT NOT NULL
 );
 
 -- 5. Seats Table
@@ -76,7 +66,6 @@ CREATE TABLE IF NOT EXISTS payments (
     payment_id INTEGER PRIMARY KEY AUTOINCREMENT,
     reservation_id INTEGER NOT NULL,
     amount REAL NOT NULL CHECK(amount >= 0),
-    payment_method TEXT NOT NULL, -- 'CREDIT_CARD', 'DEBIT_CARD', 'PAYPAL'
     card_number_masked TEXT,
     payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status TEXT NOT NULL DEFAULT 'COMPLETED' CHECK(status IN ('COMPLETED', 'REFUNDED', 'FAILED')),

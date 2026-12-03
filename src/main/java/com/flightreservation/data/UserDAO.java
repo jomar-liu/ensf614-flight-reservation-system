@@ -56,22 +56,6 @@ public class UserDAO {
         return null;
     }
 
-    public User findById(int userId) {
-        String sql = "SELECT user_id, username, password, role FROM users WHERE user_id = ?";
-        try (Connection conn = dbManager.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, userId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapRowToUser(rs, conn);
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
     public int createUser(String username, String password, UserRole role) {
         String sql = "INSERT INTO users (username, password, role) VALUES (?, ?, ?)";
         try (Connection conn = dbManager.getConnection();
@@ -98,7 +82,7 @@ public class UserDAO {
         UserRole role = UserRole.fromString(rs.getString("role"));
 
         if (role == UserRole.CUSTOMER) {
-            String custSql = "SELECT customer_id, first_name, last_name, email, phone, address FROM customers WHERE user_id = ?";
+            String custSql = "SELECT customer_id, first_name, last_name, email, phone FROM customers WHERE user_id = ?";
             try (PreparedStatement stmt = conn.prepareStatement(custSql)) {
                 stmt.setInt(1, userId);
                 try (ResultSet crs = stmt.executeQuery()) {
@@ -109,13 +93,12 @@ public class UserDAO {
                                 crs.getString("first_name"),
                                 crs.getString("last_name"),
                                 crs.getString("email"),
-                                crs.getString("phone"),
-                                crs.getString("address")
+                                crs.getString("phone")
                         );
                     }
                 }
             }
-            return new Customer(userId, username, password, 0, username, "", "", "", "");
+            return new Customer(userId, username, password, 0, username, "", "", "");
         } else if (role == UserRole.FLIGHT_AGENT) {
             return new FlightAgent(userId, username, password, "AGT-" + userId);
         } else {

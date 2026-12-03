@@ -8,22 +8,16 @@ INSERT OR IGNORE INTO users (user_id, username, password, role) VALUES
 (4, 'alice', 'alice123', 'CUSTOMER');
 
 -- 2. Insert Customer Profiles
-INSERT OR IGNORE INTO customers (customer_id, user_id, first_name, last_name, email, phone, address) VALUES
-(1, 3, 'John', 'Doe', 'john.doe@example.com', '403-555-0101', '2500 University Dr NW, Calgary, AB'),
-(2, 4, 'Alice', 'Smith', 'alice.smith@example.com', '403-555-0102', '123 8th Ave SW, Calgary, AB');
+INSERT OR IGNORE INTO customers (customer_id, user_id, first_name, last_name, email, phone) VALUES
+(1, 3, 'John', 'Doe', 'john.doe@example.com', '403-555-0101'),
+(2, 4, 'Alice', 'Smith', 'alice.smith@example.com', '403-555-0102');
 
--- 3. Insert Aircraft
-INSERT OR IGNORE INTO aircraft (aircraft_id, model, total_seats) VALUES
-(1, 'Boeing 737-800', 160),
-(2, 'Airbus A320', 150),
-(3, 'Boeing 787-9 Dreamliner', 290);
-
--- 4. Insert Flights
-INSERT OR IGNORE INTO flights (flight_id, flight_number, airline, origin, destination, departure_time, arrival_time, base_price, aircraft_id, status) VALUES
-(1, 'AC201', 'Air Canada', 'Calgary (YYC)', 'Vancouver (YVR)', '2026-12-01 08:00', '2026-12-01 08:35', 189.00, 1, 'SCHEDULED'),
-(2, 'WS402', 'WestJet', 'Calgary (YYC)', 'Toronto (YYZ)', '2026-12-01 10:30', '2026-12-01 16:15', 299.00, 2, 'SCHEDULED'),
-(3, 'AC105', 'Air Canada', 'Vancouver (YVR)', 'Calgary (YYC)', '2026-12-02 14:00', '2026-12-02 16:30', 195.00, 1, 'SCHEDULED'),
-(4, 'WS618', 'WestJet', 'Calgary (YYC)', 'Montreal (YUL)', '2026-12-03 09:15', '2026-12-03 15:45', 349.00, 3, 'SCHEDULED');
+-- 3. Insert Flights
+INSERT OR IGNORE INTO flights (flight_id, flight_number, airline, origin, destination, departure_time, arrival_time, base_price, aircraft) VALUES
+(1, 'AC201', 'Air Canada', 'Calgary (YYC)', 'Vancouver (YVR)', '2027-01-01 08:00', '2027-01-01 08:35', 189.00, 'Boeing 737-800'),
+(2, 'WS402', 'WestJet', 'Calgary (YYC)', 'Toronto (YYZ)', '2027-01-01 10:30', '2027-01-01 16:15', 299.00, 'Airbus A320'),
+(3, 'AC105', 'Air Canada', 'Vancouver (YVR)', 'Calgary (YYC)', '2027-01-02 14:00', '2027-01-02 16:30', 195.00, 'Boeing 737-800'),
+(4, 'WS618', 'WestJet', 'Calgary (YYC)', 'Montreal (YUL)', '2027-01-03 09:15', '2027-01-03 15:45', 349.00, 'Boeing 787-9 Dreamliner');
 
 -- 5. Insert Sample Seats for Flight 1 (AC201)
 INSERT OR IGNORE INTO seats (flight_id, seat_number, seat_class, price, is_available) VALUES

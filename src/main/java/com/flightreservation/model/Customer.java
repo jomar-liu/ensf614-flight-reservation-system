@@ -10,21 +10,19 @@ public class Customer extends User {
     private String lastName;
     private String email;
     private String phone;
-    private String address;
 
     public Customer() {
         setRole(UserRole.CUSTOMER);
     }
 
     public Customer(int userId, String username, String password, int customerId,
-                    String firstName, String lastName, String email, String phone, String address) {
+                    String firstName, String lastName, String email, String phone) {
         super(userId, username, password, UserRole.CUSTOMER);
         this.customerId = customerId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
-        this.address = address;
     }
 
     public int getCustomerId() {
@@ -69,14 +67,6 @@ public class Customer extends User {
 
     public void setPhone(String phone) {
         this.phone = phone;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
     }
 
     @Override

@@ -1,18 +1,13 @@
 package com.flightreservation.controller;
 
-import com.flightreservation.data.DatabaseManager;
-import com.flightreservation.data.PaymentDAO;
 import com.flightreservation.data.ReservationDAO;
 import com.flightreservation.data.SeatDAO;
 import com.flightreservation.model.Payment;
-import com.flightreservation.model.PaymentMethod;
 import com.flightreservation.model.PaymentStatus;
 import com.flightreservation.model.Reservation;
 import com.flightreservation.model.ReservationStatus;
 import com.flightreservation.model.Seat;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,59 +18,26 @@ import java.util.UUID;
 public class BookingController {
     private final ReservationDAO reservationDAO;
     private final SeatDAO seatDAO;
-    private final PaymentDAO paymentDAO;
-    private final DatabaseManager dbManager;
 
     public BookingController() {
         this.reservationDAO = new ReservationDAO();
         this.seatDAO = new SeatDAO();
-        this.paymentDAO = new PaymentDAO();
-        this.dbManager = DatabaseManager.getInstance();
     }
 
     public Reservation createBooking(int customerId, int flightId, int seatId,
-                                     PaymentMethod paymentMethod, String cardNumberMasked,
-                                     double finalAmount) {
+                                     String cardNumberMasked, double finalAmount) {
         Seat seat = seatDAO.getSeatById(seatId);
         if (seat == null || !seat.isAvailable()) {
             return null;
         }
 
-        Connection conn = null;
-        try {
-            conn = dbManager.getConnection();
-            conn.setAutoCommit(false);
+        // Generate unique booking confirmation code (e.g. BK-A1B2C3)
+        String bookingCode = "BK-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
 
-            // Reserve seat
-            seatDAO.setSeatAvailability(seatId, false, conn);
+        Reservation reservation = new Reservation(0, bookingCode, customerId, flightId, seatId, null, ReservationStatus.CONFIRMED);
+        Payment payment = new Payment(0, 0, finalAmount, cardNumberMasked, null, PaymentStatus.COMPLETED);
 
-            // Generate unique booking confirmation code (e.g. BK-A1B2C3)
-            String bookingCode = "BK-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-
-            Reservation reservation = new Reservation(0, bookingCode, customerId, flightId, seatId, null, ReservationStatus.CONFIRMED);
-            int resId = reservationDAO.createReservation(reservation, conn);
-            if (resId <= 0) {
-                conn.rollback();
-                return null;
-            }
-
-            // Record simulated payment
-            Payment payment = new Payment(0, resId, finalAmount, paymentMethod, cardNumberMasked, null, PaymentStatus.COMPLETED);
-            paymentDAO.createPayment(payment, conn);
-
-            conn.commit();
-            return reservationDAO.getReservationById(resId);
-        } catch (SQLException e) {
-            if (conn != null) {
-                try { conn.rollback(); } catch (SQLException ignored) {}
-            }
-            e.printStackTrace();
-            return null;
-        } finally {
-            if (conn != null) {
-                try { conn.close(); } catch (SQLException ignored) {}
-            }
-        }
+        return reservationDAO.createReservationWithPayment(reservation, payment);
     }
 
     public boolean cancelBooking(int reservationId) {
@@ -83,6 +45,20 @@ public class BookingController {
     }
 
     public boolean modifyBookingSeat(int reservationId, int newSeatId) {
+        return modifyBookingSeat(reservationId, newSeatId, false);
+    }
+
+    public boolean modifyBookingSeat(int reservationId, int newSeatId, boolean restrictToSameClass) {
+        if (restrictToSameClass) {
+            Reservation res = reservationDAO.getReservationById(reservationId);
+            Seat newSeat = seatDAO.getSeatById(newSeatId);
+            if (res == null || res.getSeat() == null || newSeat == null) {
+                return false;
+            }
+            if (res.getSeat().getSeatClass() != newSeat.getSeatClass()) {
+                return false;
+            }
+        }
         return reservationDAO.modifyReservationSeat(reservationId, newSeatId);
     }
 
@@ -92,9 +68,5 @@ public class BookingController {
 
     public List<Reservation> getAllReservations() {
         return reservationDAO.getAllReservations();
-    }
-
-    public Reservation getReservationByCode(String code) {
-        return reservationDAO.getReservationByCode(code);
     }
 }

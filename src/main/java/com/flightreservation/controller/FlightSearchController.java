@@ -24,20 +24,8 @@ public class FlightSearchController {
         return flightDAO.searchFlights(origin, destination, date, airline);
     }
 
-    public List<Flight> getAllFlights() {
-        return flightDAO.getAllFlights();
-    }
-
-    public Flight getFlightDetails(int flightId) {
-        return flightDAO.getFlightById(flightId);
-    }
-
     public List<Seat> getAvailableSeats(int flightId) {
         return seatDAO.getAvailableSeatsByFlightId(flightId);
-    }
-
-    public List<Seat> getAllSeats(int flightId) {
-        return seatDAO.getSeatsByFlightId(flightId);
     }
 
     public List<String> getAvailableOrigins() {

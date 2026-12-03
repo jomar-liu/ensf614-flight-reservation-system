@@ -2,7 +2,6 @@ package com.flightreservation.controller;
 
 import com.flightreservation.data.PaymentDAO;
 import com.flightreservation.model.Payment;
-import com.flightreservation.model.PaymentMethod;
 
 /**
  * Controller coordinating simulated payment processing and validation.
@@ -15,10 +14,7 @@ public class PaymentController {
         this.paymentDAO = new PaymentDAO();
     }
 
-    public boolean validatePaymentInput(PaymentMethod method, String cardNumber, String expiry, String cvv) {
-        if (method == PaymentMethod.PAYPAL) {
-            return true;
-        }
+    public boolean validatePaymentInput(String cardNumber, String expiry, String cvv) {
         if (cardNumber == null || cardNumber.replaceAll("\\s+", "").length() < 12) {
             return false;
         }

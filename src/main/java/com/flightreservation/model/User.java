@@ -4,7 +4,7 @@ package com.flightreservation.model;
  * Base User entity representing an authenticated user account.
  * Stereotype: <<entity>>
  */
-public class User {
+public abstract class User {
     private int userId;
     private String username;
     private String password;

@@ -21,26 +21,8 @@ public class CustomerDAO {
         this.dbManager = DatabaseManager.getInstance();
     }
 
-    public Customer findByUserId(int userId) {
-        String sql = "SELECT c.customer_id, c.user_id, c.first_name, c.last_name, c.email, c.phone, c.address, " +
-                     "u.username, u.password FROM customers c " +
-                     "JOIN users u ON c.user_id = u.user_id WHERE c.user_id = ?";
-        try (Connection conn = dbManager.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, userId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapRowToCustomer(rs);
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
     public Customer findByCustomerId(int customerId) {
-        String sql = "SELECT c.customer_id, c.user_id, c.first_name, c.last_name, c.email, c.phone, c.address, " +
+        String sql = "SELECT c.customer_id, c.user_id, c.first_name, c.last_name, c.email, c.phone, " +
                      "u.username, u.password FROM customers c " +
                      "JOIN users u ON c.user_id = u.user_id WHERE c.customer_id = ?";
         try (Connection conn = dbManager.getConnection();
@@ -59,7 +41,7 @@ public class CustomerDAO {
 
     public List<Customer> findAll() {
         List<Customer> list = new ArrayList<>();
-        String sql = "SELECT c.customer_id, c.user_id, c.first_name, c.last_name, c.email, c.phone, c.address, " +
+        String sql = "SELECT c.customer_id, c.user_id, c.first_name, c.last_name, c.email, c.phone, " +
                      "u.username, u.password FROM customers c " +
                      "JOIN users u ON c.user_id = u.user_id ORDER BY c.last_name, c.first_name";
         try (Connection conn = dbManager.getConnection();
@@ -75,7 +57,7 @@ public class CustomerDAO {
     }
 
     public int createCustomer(Customer customer) {
-        String sql = "INSERT INTO customers (user_id, first_name, last_name, email, phone, address) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO customers (user_id, first_name, last_name, email, phone) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, customer.getUserId());
@@ -83,7 +65,6 @@ public class CustomerDAO {
             stmt.setString(3, customer.getLastName());
             stmt.setString(4, customer.getEmail());
             stmt.setString(5, customer.getPhone());
-            stmt.setString(6, customer.getAddress());
             stmt.executeUpdate();
             try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -99,15 +80,14 @@ public class CustomerDAO {
     }
 
     public boolean updateCustomer(Customer customer) {
-        String sql = "UPDATE customers SET first_name = ?, last_name = ?, email = ?, phone = ?, address = ? WHERE customer_id = ?";
+        String sql = "UPDATE customers SET first_name = ?, last_name = ?, email = ?, phone = ? WHERE customer_id = ?";
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, customer.getFirstName());
             stmt.setString(2, customer.getLastName());
             stmt.setString(3, customer.getEmail());
             stmt.setString(4, customer.getPhone());
-            stmt.setString(5, customer.getAddress());
-            stmt.setInt(6, customer.getCustomerId());
+            stmt.setInt(5, customer.getCustomerId());
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -124,8 +104,7 @@ public class CustomerDAO {
                 rs.getString("first_name"),
                 rs.getString("last_name"),
                 rs.getString("email"),
-                rs.getString("phone"),
-                rs.getString("address")
+                rs.getString("phone")
         );
     }
 }

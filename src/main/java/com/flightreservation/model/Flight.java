@@ -13,20 +13,17 @@ public class Flight {
     private String departureTime; // "YYYY-MM-DD HH:MM"
     private String arrivalTime;   // "YYYY-MM-DD HH:MM"
     private double basePrice;
-    private int aircraftId;
-    private FlightStatus status;
+    private String aircraft;
 
     // Derived / helper fields
-    private Aircraft aircraft;
     private int availableSeatsCount;
 
     public Flight() {
-        this.status = FlightStatus.SCHEDULED;
     }
 
     public Flight(int flightId, String flightNumber, String airline, String origin,
                   String destination, String departureTime, String arrivalTime,
-                  double basePrice, int aircraftId, FlightStatus status) {
+                  double basePrice, String aircraft) {
         this.flightId = flightId;
         this.flightNumber = flightNumber;
         this.airline = airline;
@@ -35,8 +32,7 @@ public class Flight {
         this.departureTime = departureTime;
         this.arrivalTime = arrivalTime;
         this.basePrice = basePrice;
-        this.aircraftId = aircraftId;
-        this.status = status != null ? status : FlightStatus.SCHEDULED;
+        this.aircraft = aircraft;
     }
 
     public int getFlightId() {
@@ -103,27 +99,11 @@ public class Flight {
         this.basePrice = basePrice;
     }
 
-    public int getAircraftId() {
-        return aircraftId;
-    }
-
-    public void setAircraftId(int aircraftId) {
-        this.aircraftId = aircraftId;
-    }
-
-    public FlightStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(FlightStatus status) {
-        this.status = status;
-    }
-
-    public Aircraft getAircraft() {
+    public String getAircraft() {
         return aircraft;
     }
 
-    public void setAircraft(Aircraft aircraft) {
+    public void setAircraft(String aircraft) {
         this.aircraft = aircraft;
     }
 

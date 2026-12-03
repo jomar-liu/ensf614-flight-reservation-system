@@ -1,7 +1,6 @@
 package com.flightreservation.data;
 
 import com.flightreservation.model.Payment;
-import com.flightreservation.model.PaymentMethod;
 import com.flightreservation.model.PaymentStatus;
 
 import java.sql.Connection;
@@ -22,7 +21,7 @@ public class PaymentDAO {
     }
 
     public int createPayment(Payment payment, Connection conn) throws SQLException {
-        String sql = "INSERT INTO payments (reservation_id, amount, payment_method, card_number_masked, status) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO payments (reservation_id, amount, card_number_masked, status) VALUES (?, ?, ?, ?)";
         boolean closeAfter = false;
         if (conn == null) {
             conn = dbManager.getConnection();
@@ -31,9 +30,8 @@ public class PaymentDAO {
         try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, payment.getReservationId());
             stmt.setDouble(2, payment.getAmount());
-            stmt.setString(3, payment.getPaymentMethod().name());
-            stmt.setString(4, payment.getCardNumberMasked());
-            stmt.setString(5, payment.getStatus().name());
+            stmt.setString(3, payment.getCardNumberMasked());
+            stmt.setString(4, payment.getStatus().name());
             stmt.executeUpdate();
             try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -51,7 +49,7 @@ public class PaymentDAO {
     }
 
     public Payment getPaymentByReservationId(int reservationId) {
-        String sql = "SELECT payment_id, reservation_id, amount, payment_method, card_number_masked, payment_date, status " +
+        String sql = "SELECT payment_id, reservation_id, amount, card_number_masked, payment_date, status " +
                      "FROM payments WHERE reservation_id = ?";
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -62,7 +60,6 @@ public class PaymentDAO {
                             rs.getInt("payment_id"),
                             rs.getInt("reservation_id"),
                             rs.getDouble("amount"),
-                            PaymentMethod.fromString(rs.getString("payment_method")),
                             rs.getString("card_number_masked"),
                             rs.getString("payment_date"),
                             PaymentStatus.fromString(rs.getString("status"))

@@ -29,6 +29,7 @@ public class AgentDashboardView extends JPanel {
 
     private JTable customersTable;
     private DefaultTableModel customersModel;
+    private List<Customer> allCustomers;
 
     public AgentDashboardView() {
         this.bookingController = new BookingController();
@@ -101,7 +102,7 @@ public class AgentDashboardView extends JPanel {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        String[] cols = {"Customer ID", "Username", "Name", "Email", "Phone", "Address"};
+        String[] cols = {"Customer ID", "Username", "Name", "Email", "Phone"};
         customersModel = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int r, int c) { return false; }
@@ -116,7 +117,13 @@ public class AgentDashboardView extends JPanel {
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton refreshBtn = new JButton("Refresh Customers");
         refreshBtn.addActionListener(e -> loadAllCustomers());
+
+        JButton editBtn = new JButton("Edit Customer");
+        editBtn.setForeground(new Color(0, 90, 180));
+        editBtn.addActionListener(e -> editSelectedCustomer());
+
         btnPanel.add(refreshBtn);
+        btnPanel.add(editBtn);
         panel.add(btnPanel, BorderLayout.SOUTH);
 
         return panel;
@@ -146,19 +153,97 @@ public class AgentDashboardView extends JPanel {
     }
 
     private void loadAllCustomers() {
-        List<Customer> list = customerController.getAllCustomers();
+        allCustomers = customerController.getAllCustomers();
         customersModel.setRowCount(0);
 
-        for (Customer c : list) {
+        for (Customer c : allCustomers) {
             customersModel.addRow(new Object[]{
                     c.getCustomerId(),
                     c.getUsername(),
                     c.getFullName(),
                     c.getEmail(),
-                    c.getPhone(),
-                    c.getAddress()
+                    c.getPhone()
             });
         }
+    }
+
+    private void editSelectedCustomer() {
+        int row = customersTable.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a customer to edit.", "Selection Required", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int customerId = (int) customersModel.getValueAt(row, 0);
+        Customer target = null;
+        for (Customer c : allCustomers) {
+            if (c.getCustomerId() == customerId) {
+                target = c;
+                break;
+            }
+        }
+        if (target == null) return;
+
+        final Customer customerToEdit = target;
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
+                "Edit Customer - " + customerToEdit.getUsername(), true);
+        dialog.setLayout(new BorderLayout(10, 10));
+
+        JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
+        form.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        JTextField firstNameField = new JTextField(customerToEdit.getFirstName(), 18);
+        JTextField lastNameField = new JTextField(customerToEdit.getLastName(), 18);
+        JTextField emailField = new JTextField(customerToEdit.getEmail(), 18);
+        JTextField phoneField = new JTextField(customerToEdit.getPhone(), 18);
+
+        form.add(new JLabel("First Name*:")); form.add(firstNameField);
+        form.add(new JLabel("Last Name*:")); form.add(lastNameField);
+        form.add(new JLabel("Email*:")); form.add(emailField);
+        form.add(new JLabel("Phone:")); form.add(phoneField);
+
+        dialog.add(form, BorderLayout.CENTER);
+
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton cancelBtn = new JButton("Cancel");
+        cancelBtn.addActionListener(e -> dialog.dispose());
+
+        JButton saveBtn = new JButton("Save Changes");
+        saveBtn.setForeground(new Color(0, 90, 180));
+        saveBtn.addActionListener(e -> {
+            String firstName = firstNameField.getText().trim();
+            String lastName = lastNameField.getText().trim();
+            String email = emailField.getText().trim();
+            String phone = phoneField.getText().trim();
+
+            if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "First name, last name, and email are required.", "Input Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            customerToEdit.setFirstName(firstName);
+            customerToEdit.setLastName(lastName);
+            customerToEdit.setEmail(email);
+            customerToEdit.setPhone(phone);
+
+            boolean ok = customerController.updateCustomerProfile(customerToEdit);
+            if (ok) {
+                JOptionPane.showMessageDialog(dialog, "Customer details updated successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
+                dialog.dispose();
+                loadAllCustomers();
+                loadAllReservations();
+            } else {
+                JOptionPane.showMessageDialog(dialog, "Failed to update customer. Email must be unique.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        btnPanel.add(cancelBtn);
+        btnPanel.add(saveBtn);
+        dialog.add(btnPanel, BorderLayout.SOUTH);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
     }
 
     private void cancelReservation() {

@@ -16,14 +16,6 @@ public class CustomerManagementController {
         this.customerDAO = new CustomerDAO();
     }
 
-    public Customer getCustomerByUserId(int userId) {
-        return customerDAO.findByUserId(userId);
-    }
-
-    public Customer getCustomerById(int customerId) {
-        return customerDAO.findByCustomerId(customerId);
-    }
-
     public List<Customer> getAllCustomers() {
         return customerDAO.findAll();
     }
@@ -32,6 +24,13 @@ public class CustomerManagementController {
         if (customer == null || customer.getCustomerId() <= 0) {
             return false;
         }
+        if (isBlank(customer.getFirstName()) || isBlank(customer.getLastName()) || isBlank(customer.getEmail())) {
+            return false;
+        }
         return customerDAO.updateCustomer(customer);
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

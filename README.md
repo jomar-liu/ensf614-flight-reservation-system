@@ -10,9 +10,9 @@
 The **Flight Reservation System** is a standalone, role-based desktop application developed using object-oriented principles, domain-driven design, and a clean **three-layer architecture**.
 
 The application uses an embedded **SQLite** backend with pre-configured schemas and seed data to support all required user roles:
-- **Customer**: Search flights, select seats, book flights with simulated payments, apply monthly promotional discounts, view booking history, modify seats, and update customer profile details.
-- **Flight Agent**: Manage bookings across customers, modify customer seats, cancel reservations, view customer profiles, and inspect flight schedules.
-- **System Administrator**: Manage flights (add, update status/price, remove flights), manage aircraft fleet models, and inspect schedules.
+- **Customer**: Search flights, select seats, book flights with simulated card payments, receive monthly promotional news, view booking confirmations, modify seats (within the same seat class), cancel reservations, and edit profile details.
+- **Flight Agent**: Manage bookings across customers, modify customer seats (any available class), cancel reservations, view and edit customer profiles, and inspect flight schedules.
+- **System Administrator**: Search/filter flights and manage flight schedules, routes, aircraft, and pricing (add, edit, remove flights).
 
 ---
 
@@ -38,32 +38,28 @@ flight_reservation_system/
         │   │   ├── Customer.java              # Customer profile entity
         │   │   ├── FlightAgent.java           # Flight agent employee entity
         │   │   ├── Admin.java                 # Administrator entity
-        │   │   ├── Aircraft.java              # Aircraft model and seat capacity
         │   │   ├── SeatClass.java             # Enum: ECONOMY, BUSINESS, FIRST
         │   │   ├── Seat.java                  # Seat entity with pricing and availability
-        │   │   ├── FlightStatus.java          # Enum: SCHEDULED, DELAYED, CANCELLED, COMPLETED
-        │   │   ├── Flight.java                # Flight details and route
+        │   │   ├── Flight.java                # Flight details, route, schedule, and aircraft
         │   │   ├── ReservationStatus.java     # Enum: CONFIRMED, CANCELLED, MODIFIED
         │   │   ├── Reservation.java           # Booking reservation entity
-        │   │   ├── PaymentMethod.java         # Enum: CREDIT_CARD, DEBIT_CARD, PAYPAL
         │   │   ├── PaymentStatus.java         # Enum: COMPLETED, REFUNDED, FAILED
         │   │   ├── Payment.java               # Simulated payment transaction
-        │   │   └── Promotion.java             # Monthly promotional offer entity
+        │   │   └── Promotion.java             # Monthly promotional news entity
         │   │
         │   ├── controller/                    # <<control>> Business Logic Controllers (Use Cases)
         │   │   ├── AuthController.java        # Login, logout, customer registration
         │   │   ├── FlightSearchController.java# Flight search, seat availability query
         │   │   ├── BookingController.java     # Create, cancel, modify bookings
-        │   │   ├── PaymentController.java     # Simulated card/payment validation & masking
-        │   │   ├── FlightManagementController.java # Admin add/update/delete flights & aircraft
-        │   │   ├── CustomerManagementController.java # Customer profile viewing & updates
+        │   │   ├── PaymentController.java     # Simulated card validation, masking & lookup
+        │   │   ├── FlightManagementController.java # Admin add/update/delete flights
+        │   │   ├── CustomerManagementController.java # Customer profile listing & updates
         │   │   └── PromotionController.java   # Monthly promotional news selection
         │   │
         │   ├── data/                          # Data Access Layer (Persistence & SQLite DAOs)
         │   │   ├── DatabaseManager.java       # SQLite connection manager & schema initializer
-        │   │   ├── UserDAO.java               # User account authentication & queries
+        │   │   ├── UserDAO.java               # User account authentication & creation
         │   │   ├── CustomerDAO.java           # Customer profile queries & updates
-        │   │   ├── AircraftDAO.java           # Aircraft fleet records
         │   │   ├── FlightDAO.java             # Flight schedule search & admin modifications
         │   │   ├── SeatDAO.java               # Seat generation & availability management
         │   │   ├── ReservationDAO.java        # Reservation storage & transactions
@@ -72,18 +68,18 @@ flight_reservation_system/
         │   │
         │   └── view/                          # <<boundary>> Presentation Layer (Swing GUI)
         │       ├── MainFrame.java             # Main application window & card navigation
-        │       ├── LoginView.java             # Login panel with quick-fill demo buttons
-        │       ├── CustomerDashboardView.java # Search, booking history & profile editing
-        │       ├── AgentDashboardView.java    # Agent view: reservations, schedules, customers
-        │       ├── AdminDashboardView.java    # Admin view: manage flights, aircraft fleet
+        │       ├── LoginView.java             # Login & registration with quick-fill demo buttons
+        │       ├── CustomerDashboardView.java # Search, bookings, confirmations & profile editing
+        │       ├── AgentDashboardView.java    # Agent view: reservations, schedules, edit customers
+        │       ├── AdminDashboardView.java    # Admin view: filter, add, edit & remove flights
         │       ├── FlightSearchView.java      # Reusable flight search and filter table
         │       ├── BookingDialog.java         # Seat selection & booking confirmation
-        │       ├── PaymentDialog.java         # Simulated payment dialog with promo codes
-        │       └── PromotionDialog.java       # Monthly promo popup dialog (Requirement 3.7)
+        │       ├── PaymentDialog.java         # Simulated card payment dialog
+        │       └── PromotionDialog.java       # Monthly promotional news popup (Requirement 3.7)
         │
         └── resources/
             ├── schema.sql                     # SQLite DDL creating tables and constraints
-            ├── seed-data.sql                  # Initial accounts, aircraft, flights, promos
+            ├── seed-data.sql                  # Initial accounts, flights, seats, promos
             └── application.properties         # Database URL configuration
 ```
 
@@ -94,14 +90,13 @@ flight_reservation_system/
 The SQLite database (`flight_reservation.db`) is automatically created and populated upon application launch using `schema.sql` and `seed-data.sql`:
 
 1. **`users`**: User ID, username, password, role (`CUSTOMER`, `FLIGHT_AGENT`, `ADMIN`).
-2. **`customers`**: Customer ID, user ID (foreign key), name, email, phone, address.
-3. **`aircraft`**: Aircraft ID, model (e.g. *Boeing 737-800*, *Airbus A320*), total seats.
-4. **`flights`**: Flight ID, flight number, airline, origin, destination, departure/arrival times, base price, aircraft ID, status.
-5. **`seats`**: Seat ID, flight ID, seat number (e.g. *1A*, *10B*), class (`BUSINESS`, `ECONOMY`), price, availability (`0` or `1`).
-6. **`reservations`**: Reservation ID, booking code (e.g. `BK-A1B2C3`), customer ID, flight ID, seat ID, booking date, status (`CONFIRMED`, `CANCELLED`, `MODIFIED`).
-7. **`payments`**: Payment ID, reservation ID, amount, payment method, masked card number, status.
-8. **`promotions`**: Promotion ID, title, description, discount percentage, promo code (e.g. `WINTER15`), valid month (`YYYY-MM`).
-9. **`promo_views`**: User ID, month-year, viewed timestamp (ensures promotions appear only once per month).
+2. **`customers`**: Customer ID, user ID (foreign key), first name, last name, email (unique), phone (optional).
+3. **`flights`**: Flight ID, flight number, airline, origin, destination, departure/arrival times, base price, aircraft.
+4. **`seats`**: Seat ID, flight ID, seat number (e.g. *1A*, *10B*), class (`BUSINESS`, `ECONOMY`), price, availability (`0` or `1`).
+5. **`reservations`**: Reservation ID, booking code (e.g. `BK-A1B2C3`), customer ID, flight ID, seat ID, booking date, status (`CONFIRMED`, `CANCELLED`, `MODIFIED`).
+6. **`payments`**: Payment ID, reservation ID, amount, masked card number, payment date, status.
+7. **`promotions`**: Promotion ID, title, description, valid month (`YYYY-MM`), active flag.
+8. **`promo_views`**: User ID, month-year, viewed timestamp (ensures promotions appear only once per month).
 
 ---
 

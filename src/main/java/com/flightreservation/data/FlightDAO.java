@@ -1,7 +1,6 @@
 package com.flightreservation.data;
 
 import com.flightreservation.model.Flight;
-import com.flightreservation.model.FlightStatus;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -17,18 +16,16 @@ import java.util.List;
  */
 public class FlightDAO {
     private final DatabaseManager dbManager;
-    private final AircraftDAO aircraftDAO;
 
     public FlightDAO() {
         this.dbManager = DatabaseManager.getInstance();
-        this.aircraftDAO = new AircraftDAO();
     }
 
     public List<Flight> searchFlights(String origin, String destination, String date, String airline) {
         List<Flight> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
                 "SELECT f.flight_id, f.flight_number, f.airline, f.origin, f.destination, " +
-                "f.departure_time, f.arrival_time, f.base_price, f.aircraft_id, f.status, " +
+                "f.departure_time, f.arrival_time, f.base_price, f.aircraft, " +
                 "(SELECT COUNT(*) FROM seats s WHERE s.flight_id = f.flight_id AND s.is_available = 1) AS available_seats " +
                 "FROM flights f WHERE 1=1 "
         );
@@ -69,13 +66,9 @@ public class FlightDAO {
         return list;
     }
 
-    public List<Flight> getAllFlights() {
-        return searchFlights(null, null, null, null);
-    }
-
     public Flight getFlightById(int flightId) {
         String sql = "SELECT f.flight_id, f.flight_number, f.airline, f.origin, f.destination, " +
-                     "f.departure_time, f.arrival_time, f.base_price, f.aircraft_id, f.status, " +
+                     "f.departure_time, f.arrival_time, f.base_price, f.aircraft, " +
                      "(SELECT COUNT(*) FROM seats s WHERE s.flight_id = f.flight_id AND s.is_available = 1) AS available_seats " +
                      "FROM flights f WHERE f.flight_id = ?";
         try (Connection conn = dbManager.getConnection();
@@ -93,8 +86,8 @@ public class FlightDAO {
     }
 
     public int addFlight(Flight flight) {
-        String sql = "INSERT INTO flights (flight_number, airline, origin, destination, departure_time, arrival_time, base_price, aircraft_id, status) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO flights (flight_number, airline, origin, destination, departure_time, arrival_time, base_price, aircraft) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, flight.getFlightNumber());
@@ -104,8 +97,7 @@ public class FlightDAO {
             stmt.setString(5, flight.getDepartureTime());
             stmt.setString(6, flight.getArrivalTime());
             stmt.setDouble(7, flight.getBasePrice());
-            stmt.setInt(8, flight.getAircraftId());
-            stmt.setString(9, flight.getStatus() != null ? flight.getStatus().name() : FlightStatus.SCHEDULED.name());
+            stmt.setString(8, flight.getAircraft());
             stmt.executeUpdate();
             try (ResultSet rs = stmt.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -125,7 +117,7 @@ public class FlightDAO {
 
     public boolean updateFlight(Flight flight) {
         String sql = "UPDATE flights SET flight_number = ?, airline = ?, origin = ?, destination = ?, " +
-                     "departure_time = ?, arrival_time = ?, base_price = ?, aircraft_id = ?, status = ? " +
+                     "departure_time = ?, arrival_time = ?, base_price = ?, aircraft = ? " +
                      "WHERE flight_id = ?";
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -136,9 +128,8 @@ public class FlightDAO {
             stmt.setString(5, flight.getDepartureTime());
             stmt.setString(6, flight.getArrivalTime());
             stmt.setDouble(7, flight.getBasePrice());
-            stmt.setInt(8, flight.getAircraftId());
-            stmt.setString(9, flight.getStatus().name());
-            stmt.setInt(10, flight.getFlightId());
+            stmt.setString(8, flight.getAircraft());
+            stmt.setInt(9, flight.getFlightId());
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -194,11 +185,9 @@ public class FlightDAO {
                 rs.getString("departure_time"),
                 rs.getString("arrival_time"),
                 rs.getDouble("base_price"),
-                rs.getInt("aircraft_id"),
-                FlightStatus.fromString(rs.getString("status"))
+                rs.getString("aircraft")
         );
         f.setAvailableSeatsCount(rs.getInt("available_seats"));
-        f.setAircraft(aircraftDAO.findById(f.getAircraftId()));
         return f;
     }
 }
