@@ -251,6 +251,7 @@ public class CustomerDashboardView extends JPanel {
         }
         if (p != null) {
             msg.append("\nPayment Amount: $").append(String.format("%.2f", p.getAmount())).append("\n");
+            msg.append("Payment Status: ").append(p.getStatus().getDisplayName()).append("\n");
             msg.append("Card: ").append(p.getCardNumberMasked()).append("\n");
         }
 

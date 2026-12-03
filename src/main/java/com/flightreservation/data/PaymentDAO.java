@@ -48,6 +48,23 @@ public class PaymentDAO {
         return -1;
     }
 
+    public boolean refundPaymentByReservationId(int reservationId, Connection conn) throws SQLException {
+        String sql = "UPDATE payments SET status = 'REFUNDED' WHERE reservation_id = ?";
+        boolean closeAfter = false;
+        if (conn == null) {
+            conn = dbManager.getConnection();
+            closeAfter = true;
+        }
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, reservationId);
+            return stmt.executeUpdate() > 0;
+        } finally {
+            if (closeAfter && conn != null) {
+                conn.close();
+            }
+        }
+    }
+
     public Payment getPaymentByReservationId(int reservationId) {
         String sql = "SELECT payment_id, reservation_id, amount, card_number_masked, payment_date, status " +
                      "FROM payments WHERE reservation_id = ?";

@@ -6,8 +6,7 @@ package com.flightreservation.model;
  */
 public enum PaymentStatus {
     COMPLETED("Completed"),
-    REFUNDED("Refunded"),
-    FAILED("Failed");
+    REFUNDED("Refunded");
 
     private final String displayName;
 

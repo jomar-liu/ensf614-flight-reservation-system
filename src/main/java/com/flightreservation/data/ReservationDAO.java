@@ -167,6 +167,9 @@ public class ReservationDAO {
             // Free the seat
             seatDAO.setSeatAvailability(res.getSeatId(), true, conn);
 
+            // Refund associated payment
+            paymentDAO.refundPaymentByReservationId(reservationId, conn);
+
             conn.commit();
             return true;
         } catch (SQLException e) {

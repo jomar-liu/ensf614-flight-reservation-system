@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS payments (
     amount REAL NOT NULL CHECK(amount >= 0),
     card_number_masked TEXT,
     payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status TEXT NOT NULL DEFAULT 'COMPLETED' CHECK(status IN ('COMPLETED', 'REFUNDED', 'FAILED')),
+    status TEXT NOT NULL DEFAULT 'COMPLETED' CHECK(status IN ('COMPLETED', 'REFUNDED')),
     FOREIGN KEY (reservation_id) REFERENCES reservations(reservation_id) ON DELETE CASCADE
 );
 
