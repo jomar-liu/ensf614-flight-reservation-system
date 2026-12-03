@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS seats (
     seat_id INTEGER PRIMARY KEY AUTOINCREMENT,
     flight_id INTEGER NOT NULL,
     seat_number TEXT NOT NULL, -- e.g., '1A', '12C'
-    seat_class TEXT NOT NULL CHECK(seat_class IN ('ECONOMY', 'BUSINESS', 'FIRST')),
+    seat_class TEXT NOT NULL CHECK(seat_class IN ('ECONOMY', 'BUSINESS')),
     price REAL NOT NULL CHECK(price >= 0),
     is_available INTEGER NOT NULL DEFAULT 1 CHECK(is_available IN (0, 1)),
     FOREIGN KEY (flight_id) REFERENCES flights(flight_id) ON DELETE CASCADE,

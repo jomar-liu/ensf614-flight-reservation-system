@@ -1,13 +1,12 @@
 package com.flightreservation.model;
 
 /**
- * SeatClass represents travel cabins (Economy, Business, First).
+ * SeatClass represents travel cabins (Economy, Business).
  * Stereotype: <<entity>>
  */
 public enum SeatClass {
     ECONOMY("Economy"),
-    BUSINESS("Business"),
-    FIRST("First Class");
+    BUSINESS("Business");
 
     private final String displayName;
 
