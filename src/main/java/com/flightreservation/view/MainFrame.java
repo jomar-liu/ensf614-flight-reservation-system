@@ -100,7 +100,7 @@ public class MainFrame extends JFrame {
             mainContainer.add(custView, CARD_CUSTOMER);
             cardLayout.show(mainContainer, CARD_CUSTOMER);
 
-            // Check Requirement 3.7: Monthly Promotional News notification
+            // Check for eligible monthly promotional news
             SwingUtilities.invokeLater(() -> {
                 Promotion promo = promotionController.getEligibleMonthlyPromotion(customer.getUserId());
                 if (promo != null) {
@@ -124,7 +124,6 @@ public class MainFrame extends JFrame {
     private void logout() {
         int opt = JOptionPane.showConfirmDialog(this, "Are you sure you want to log out?", "Confirm Logout", JOptionPane.YES_NO_OPTION);
         if (opt == JOptionPane.YES_OPTION) {
-            authController.logout();
             showLoginView();
         }
     }

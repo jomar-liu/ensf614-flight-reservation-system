@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS flights (
     aircraft TEXT NOT NULL
 );
 
--- 5. Seats Table
+-- 4. Seats Table
 CREATE TABLE IF NOT EXISTS seats (
     seat_id INTEGER PRIMARY KEY AUTOINCREMENT,
     flight_id INTEGER NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS seats (
     UNIQUE(flight_id, seat_number)
 );
 
--- 6. Reservations Table
+-- 5. Reservations Table
 CREATE TABLE IF NOT EXISTS reservations (
     reservation_id INTEGER PRIMARY KEY AUTOINCREMENT,
     reservation_code TEXT NOT NULL UNIQUE,
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS reservations (
     FOREIGN KEY (seat_id) REFERENCES seats(seat_id) ON DELETE RESTRICT
 );
 
--- 7. Payments Table (Simulated payments)
+-- 6. Payments Table (Simulated payments)
 CREATE TABLE IF NOT EXISTS payments (
     payment_id INTEGER PRIMARY KEY AUTOINCREMENT,
     reservation_id INTEGER NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS payments (
     FOREIGN KEY (reservation_id) REFERENCES reservations(reservation_id) ON DELETE CASCADE
 );
 
--- 8. Monthly Promotions Table
+-- 7. Monthly Promotions Table
 CREATE TABLE IF NOT EXISTS promotions (
     promotion_id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS promotions (
     is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1))
 );
 
--- 9. Promotion View History (Tracks whether a user was already notified for the month)
+-- 8. Promotion View History (Tracks whether a user was already notified for the month)
 CREATE TABLE IF NOT EXISTS promo_views (
     view_id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,

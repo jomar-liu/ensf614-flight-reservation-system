@@ -19,7 +19,7 @@ INSERT OR IGNORE INTO flights (flight_id, flight_number, airline, origin, destin
 (3, 'AC105', 'Air Canada', 'Vancouver (YVR)', 'Calgary (YYC)', '2027-01-02 14:00', '2027-01-02 16:30', 195.00, 'Boeing 737-800'),
 (4, 'WS618', 'WestJet', 'Calgary (YYC)', 'Montreal (YUL)', '2027-01-03 09:15', '2027-01-03 15:45', 349.00, 'Boeing 787-9 Dreamliner');
 
--- 5. Insert Sample Seats for Flight 1 (AC201)
+-- 4. Insert Sample Seats for Flight 1 (AC201)
 INSERT OR IGNORE INTO seats (flight_id, seat_number, seat_class, price, is_available) VALUES
 (1, '1A', 'BUSINESS', 350.00, 1),
 (1, '1B', 'BUSINESS', 350.00, 1),
@@ -42,7 +42,7 @@ INSERT OR IGNORE INTO seats (flight_id, seat_number, seat_class, price, is_avail
 (2, '14A', 'ECONOMY', 299.00, 1),
 (2, '14B', 'ECONOMY', 299.00, 1);
 
--- 6. Insert Promotions
+-- 5. Insert Promotions
 INSERT OR IGNORE INTO promotions (promotion_id, title, description, valid_month, is_active) VALUES
 (1, 'Double Loyalty Miles', 'Earn 2x frequent-flyer miles on all domestic flights booked this month!', '2026-12', 1),
 (2, 'Complimentary Lounge Access', 'Enjoy free airport lounge access on flights departing from Calgary this month.', '2026-12', 1),

@@ -74,7 +74,7 @@ public class SeatDAO {
     }
 
     public void generateDefaultSeatsForFlight(int flightId, double basePrice) {
-        // Generates 2 rows of Business Class (1A, 1B, 2A, 2B) and 4 rows of Economy Class (10A-10C, 11A-11C, etc.)
+        // Generates 2 rows of Business Class (1A-2B) and 3 rows of Economy Class (10A-12C)
         String sql = "INSERT OR IGNORE INTO seats (flight_id, seat_number, seat_class, price, is_available) VALUES (?, ?, ?, ?, 1)";
         try (Connection conn = dbManager.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {

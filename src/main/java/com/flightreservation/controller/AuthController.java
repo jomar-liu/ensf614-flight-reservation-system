@@ -26,10 +26,6 @@ public class AuthController {
         return userDAO.authenticate(username.trim(), password.trim());
     }
 
-    public void logout() {
-        // Session cleared by MainFrame
-    }
-
     public boolean registerCustomer(String username, String password, String firstName,
                                     String lastName, String email, String phone) {
         if (isBlank(username) || isBlank(password) || isBlank(firstName) || isBlank(lastName) || isBlank(email)) {
