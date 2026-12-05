@@ -1,7 +1,15 @@
 # Flight Reservation System
 
 **ENSF 614: Advanced System Analysis and Software Design**  
-*Term Project: Standalone Desktop Flight Reservation System*
+*Term Project: Flight Reservation System*
+
+---
+
+## Run the system
+
+```powershell
+java -jar target\flight-reservation-system-1.0.0.jar
+```
 
 ---
 
