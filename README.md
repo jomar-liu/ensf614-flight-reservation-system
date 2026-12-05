@@ -7,8 +7,10 @@
 
 ## Run the system
 
+Double-click the .jar file if .jar is associated with javaw.exe, or:
+
 ```powershell
-java -jar target\flight-reservation-system-1.0.0.jar
+java -jar flight-reservation-system-1.0.0.jar
 ```
 
 ---
